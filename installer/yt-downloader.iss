@@ -32,12 +32,12 @@ Source: "..\bin\yt-dlp.exe"; DestDir: "{app}\bin"; Flags: ignoreversion
 Source: "..\bin\deno.exe"; DestDir: "{app}\bin"; Flags: ignoreversion
 Source: "..\bin\ffmpeg.exe"; DestDir: "{app}\bin"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "instruction.html"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\INSTRUCTION.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\yt-proxy-extension\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{group}\Инструкция по подключению расширения"; Filename: "{app}\instruction.html"
+Name: "{group}\Инструкция по подключению расширения"; Filename: "{app}\INSTRUCTION.md"
 Name: "{userdesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Tasks]
@@ -50,7 +50,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Tasks: startnow; Flags: nowait postinstall
-Filename: "{app}\instruction.html"; Description: "Открыть инструкцию по подключению расширения"; Tasks: startnow; Flags: postinstall shellexec skipifsilent
+Filename: "{app}\INSTRUCTION.md"; Description: "Открыть инструкцию по подключению расширения"; Tasks: startnow; Flags: postinstall shellexec skipifsilent
 
 [UninstallRun]
 Filename: "taskkill"; Parameters: "/F /IM yt-downloader.exe"; Flags: runhidden; RunOnceId: "KillSrv"
