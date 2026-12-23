@@ -1,5 +1,7 @@
 # yt-downloader — сервер загрузок YouTube (Go) + кнопка в расширении
 
+![Кнопка «Скачать» на YouTube](docs/screenshot.png)
+
 > **Установка одной программой:** запустите `installer\yt-downloader-setup.exe` — он установит сервер (с иконкой, автозапуском и ярлыками), скопирует расширение и откроет инструкцию по его подключению в Chrome (3 клика: chrome://extensions → режим разработчика → «Загрузить распакованное» → папка `%LOCALAPPDATA%\yt-downloader\extension`).
 > Тихая установка: `yt-downloader-setup.exe /VERYSILENT`.
 
