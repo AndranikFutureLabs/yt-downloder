@@ -1,0 +1,10 @@
+# Сборка и кэш
+.gocache/
+.tmp/
+downloads/
+*.log
+installer/setup*.log
+installer/*.exe
+
+# Локальная настройка каталога загрузок
+outdir.txt

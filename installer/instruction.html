@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>YouTube Downloader — подключение расширения</title>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #181818; color: #f1f1f1; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.55; }
+  h1 { font-size: 22px; }
+  h1 .dot { color: #ff0000; }
+  ol li { margin: 10px 0; }
+  .path { background: #242424; border: 1px solid #333; border-radius: 8px; padding: 10px 14px; font-family: Consolas, monospace; font-size: 13px; word-break: break-all; user-select: all; }
+  .note { background: #243a24; border: 1px solid #2c5a2c; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+  .btn { display: inline-block; background: #ff0000; color: #fff; text-decoration: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; margin-top: 6px; }
+  kbd { background: #333; border-radius: 4px; padding: 1px 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1><span class="dot">●</span> Сервер загрузок установлен и запущен</h1>
+<p>Остался один шаг — подключить расширение в Chrome (браузеры не позволяют устанавливать расширения автоматически из программ, это защита Chrome).</p>
+<ol>
+  <li>Откройте Chrome и перейдите на <kbd>chrome://extensions</kbd></li>
+  <li>Включите <b>«Режим разработчика»</b> (переключатель справа вверху)</li>
+  <li>Нажмите <b>«Загрузить распакованное расширение»</b></li>
+  <li>Выберите папку расширения:
+    <div class="path">%LOCALAPPDATA%\yt-downloader\extension</div>
+    <a class="btn" href="#" onclick="navigator.clipboard.writeText(this.previousElementSibling.previousElementSibling ? document.querySelector('.path').textContent); return false;">Скопировать путь</a>
+  </li>
+  <li>Готово! Теперь на страницах YouTube под видео появится красная кнопка <b>«⬇ Скачать»</b>, а в popup расширения — блок скачивания.</li>
+</ol>
+<div class="note">
+  Сервер загрузок уже работает и будет запускаться автоматически при входе в Windows.<br>
+  Каталог загрузок по умолчанию — папка «Загрузки». Язык дорожки по умолчанию — русский (можно менять в панели: RU / EN / любой).
+</div>
+<p style="color:#888;font-size:12px">Если сервер не запущен (в панели расширения появится подсказка) — запустите «YouTube Downloader» из меню «Пуск».</p>
+</body>
+</html>
