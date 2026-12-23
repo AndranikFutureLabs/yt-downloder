@@ -69,3 +69,7 @@ C:\AI\yt-downloder\yt-downloader.exe
 ## Поддержание работоспособности
 
 То же, что в методике: периодически обновлять `yt-dlp.exe` (`yt-dlp -U`) и deno (через YTSage). Если появился «Sign in to confirm you're not a bot» — методика устарела, обновить движки.
+
+---
+
+© 2024-2026 AndranikFutureLabs. Все права защищены.
