@@ -191,24 +191,7 @@ var (
 	reTitle    = regexp.MustCompile(`\[download\] Destination: (.+)`)
 )
 
-// q — кавычки для cmd.exe.
-func q(s string) string { return `"` + strings.ReplaceAll(s, `"`, `\"`) + `"` }
-
-// newYtDlpCmd запускает yt-dlp через cmd.exe /s /c: прямой CreateProcess из Go
-// ломает PyInstaller-загрузчик yt-dlp в части сред («Could not create temporary directory»),
-// а через cmd — работает всегда.
-func newYtDlpCmd(ctx context.Context, args []string) *exec.Cmd {
-	cmdline := `cmd.exe /s /c "` + q(ytdlpBin) + " " + strings.Join(quoteArgs(args), " ") + `"`
-	cmd := exec.CommandContext(ctx, "cmd.exe")
-	hideWindow(cmd)
-	cmd.SysProcAttr.CmdLine = cmdline
-	// PyInstaller-загрузчик yt-dlp должен уметь писать во TEMP; системный %TEMP%
-	// бывает недоступен «оторванным» процессам — направляем его в каталог приложения.
-	if tmp := appTempDir(); tmp != "" {
-		cmd.Env = append(os.Environ(), "TMP="+tmp, "TEMP="+tmp)
-	}
-	return cmd
-}
+// newYtDlpCmd создаёт команду запуска yt-dlp — реализация платформозависима (spawn_*.go).
 
 // appTempDir — каталог .tmp рядом с исполняемым файлом сервера (доступен всегда,
 // в отличие от системного %TEMP%); "" — если создать не удалось.
@@ -222,19 +205,6 @@ func appTempDir() string {
 		return ""
 	}
 	return dir
-}
-
-func quoteArgs(args []string) []string {
-	out := make([]string, len(args))
-	for i, a := range args {
-		// `<`, `>`, `|`, `&`, `^`, `%`, `!`, `"` и пробелы — спецсимволы cmd.exe
-		if strings.ContainsAny(a, ` <>"|&^%!`) {
-			out[i] = q(a)
-		} else {
-			out[i] = a
-		}
-	}
-	return out
 }
 
 func runYtDlp(ctx context.Context, j *job, args []string) error {
@@ -256,16 +226,13 @@ func runYtDlp(ctx context.Context, j *job, args []string) error {
 			}
 		}
 	}()
-	j.addLog("CMD: "+cmd.SysProcAttr.CmdLine)
+	j.addLog("CMD: " + strings.Join(args, " "))
 	log.Printf("запуск yt-dlp: %s", strings.Join(args, " "))
 	if err := cmd.Start(); err != nil {
 		return err
 	}
 	j.cancel = func() {
-		// /T — убить и cmd.exe, и дочерний yt-dlp.
-		kill := exec.Command("taskkill", "/F", "/T", "/PID", itoa(cmd.Process.Pid))
-		hideWindow(kill)
-		_ = kill.Run()
+		killProcess(cmd.Process)
 	}
 
 	sc := bufio.NewScanner(stdout)
@@ -314,36 +281,6 @@ func repairMp4(ctx context.Context, j *job, f string) (string, error) {
 	}
 	_ = os.Remove(f)
 	return fixed, nil
-}
-
-// fixTemp — PyInstaller-загрузчик yt-dlp требует доступный %TEMP% и однозначное
-// окружение; собираем дочерний env с нуля, без «унаследованного» мусора.
-func fixTemp(cmd *exec.Cmd) {
-	tmp := shortPath(filepath.Join(os.Getenv("LOCALAPPDATA"), "Temp"))
-	_ = os.MkdirAll(tmp, 0o755)
-	env := []string{
-		"SystemRoot=" + os.Getenv("SystemRoot"),
-		"SystemDrive=" + os.Getenv("SystemDrive"),
-		"windir=" + os.Getenv("windir"),
-		"ComSpec=" + os.Getenv("ComSpec"),
-		"PATH=" + os.Getenv("PATH"),
-		"PATHEXT=" + os.Getenv("PATHEXT"),
-		"LOCALAPPDATA=" + os.Getenv("LOCALAPPDATA"),
-		"USERPROFILE=" + os.Getenv("USERPROFILE"),
-		"HOMEDRIVE=" + os.Getenv("HOMEDRIVE"),
-		"HOMEPATH=" + os.Getenv("HOMEPATH"),
-		"APPDATA=" + os.Getenv("APPDATA"),
-		"USERNAME=" + os.Getenv("USERNAME"),
-		"TMP=" + tmp,
-		"TEMP=" + tmp,
-	}
-	if h := os.Getenv("HTTPS_PROXY"); h != "" {
-		env = append(env, "HTTPS_PROXY="+h, "https_proxy="+h)
-	}
-	if h := os.Getenv("HTTP_PROXY"); h != "" {
-		env = append(env, "HTTP_PROXY="+h, "http_proxy="+h)
-	}
-	cmd.Env = env
 }
 
 func tailLines(s string, n int) string {
